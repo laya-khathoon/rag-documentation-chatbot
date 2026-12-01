@@ -182,17 +182,11 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <div className="brand-icon">P</div>
-
         <div className="brand-text">
           <h1>PageSage</h1>
           <p>Ask your PDFs. Find answers with sources.</p>
         </div>
 
-        <span className="status">
-          <span className="status-dot" />
-          Cloud AI
-        </span>
       </header>
 
       <main className="chat-container">
@@ -261,7 +255,7 @@ function App() {
                     <span>{file.chunks} chunks indexed</span>
                   </div>
                   <span className="file-check" aria-label="Uploaded">
-                    ✓
+                    Ready
                   </span>
                 </div>
               ))}
@@ -271,7 +265,6 @@ function App() {
 
         {messages.length === 0 ? (
           <section className="welcome">
-            <div className="welcome-icon">✦</div>
             <h2>Your documentation, explained.</h2>
             <p>
               Upload a PDF, then ask questions about its content.
