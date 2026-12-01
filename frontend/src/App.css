@@ -17,7 +17,9 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #101418;
+  background-color: #101418;
+  background-image: radial-gradient(#ffffff0d 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 button,
@@ -469,4 +471,77 @@ button:disabled {
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.upload-button,
+.send-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.send-button {
+  display: flex;
+}
+
+.upload-button:active:not(:disabled),
+.send-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pdf-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.suggestion span {
+  display: inline-flex;
+  transition: transform 0.2s ease;
+}
+
+.suggestion:hover span {
+  transform: translateX(4px);
+}
+
+.message {
+  animation: message-in 0.25s ease-out;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.document-panel,
+.source-item {
+  transition: border-color 0.2s ease;
+}
+
+.document-panel:hover,
+.source-item:hover {
+  border-color: #3b4756;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #7cb4ff;
+  outline-offset: 2px;
 }

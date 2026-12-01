@@ -2,6 +2,44 @@
 import { useRef, useState } from 'react'
 import './App.css'
 
+
+function Icon({ children }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+      {children}
+    </svg>
+  )
+}
+
+const UploadIcon = () => (
+  <Icon>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="m17 8-5-5-5 5" />
+    <path d="M12 3v12" />
+  </Icon>
+)
+const SendIcon = () => (
+  <Icon>
+    <path d="m22 2-7 20-4-9-9-4z" />
+    <path d="M22 2 11 13" />
+  </Icon>
+)
+const FileIcon = () => (
+  <Icon>
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" />
+    <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+    <path d="M10 9H8" />
+    <path d="M16 13H8" />
+    <path d="M16 17H8" />
+  </Icon>
+)
+const ArrowIcon = () => (
+  <Icon>
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
+  </Icon>
+)
+
 // Backend address. In production set VITE_API_URL in the Vercel project
 // settings; locally it falls back to the FastAPI dev server.
 const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
@@ -221,7 +259,8 @@ function App() {
               onClick={() => fileInput.current?.click()}
               disabled={uploading}
             >
-              {uploading ? 'Uploading...' : '+ Upload PDF'}
+              <UploadIcon />
+              {uploading ? 'Uploading...' : 'Upload PDF'}
             </button>
 
             <input
@@ -249,7 +288,7 @@ function App() {
             <div className="uploaded-files">
               {uploadedFiles.map((file) => (
                 <div className="uploaded-file" key={file.filename}>
-                  <span className="pdf-icon">PDF</span>
+                  <span className="pdf-icon"><FileIcon /></span>
                   <div className="uploaded-file-details">
                     <strong>{file.filename}</strong>
                     <span>{file.chunks} chunks indexed</span>
@@ -279,7 +318,7 @@ function App() {
               }
             >
               What is the main topic of the document?
-              <span>→</span>
+              <span><ArrowIcon /></span>
             </button>
 
             <button
@@ -290,7 +329,7 @@ function App() {
               }
             >
               Summarize the proposed approach
-              <span>→</span>
+              <span><ArrowIcon /></span>
             </button>
           </section>
         ) : (
@@ -390,7 +429,7 @@ function App() {
           className="send-button"
           disabled={loading || uploading || !question.trim()}
         >
-          {loading ? 'Thinking...' : 'Send ↑'}
+          {loading ? 'Thinking...' : <>Send<SendIcon /></>}
         </button>
 
         <p className="input-note">
