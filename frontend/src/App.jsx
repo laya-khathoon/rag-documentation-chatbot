@@ -88,6 +88,26 @@ function renderMessageContent(content) {
   )
 }
 
+function CopyAnswer({ text }) {
+  const [copied, setCopied] = useState(false)
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch (error) {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <button type="button" className="copy-answer" onClick={copy}>
+      {copied ? 'Copied' : 'Copy answer'}
+    </button>
+  )
+}
+
 function App() {
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([])
@@ -344,6 +364,10 @@ function App() {
                 </div>
 
                 <div className="message-content">{renderMessageContent(message.content)}</div>
+
+                {message.role === 'assistant' && message.content && (
+                  <CopyAnswer text={message.content} />
+                )}
 
                 {message.role === 'assistant' &&
                   message.sources?.length > 0 && (

@@ -545,3 +545,24 @@ textarea:focus-visible {
   outline: 2px solid #7cb4ff;
   outline-offset: 2px;
 }
+
+/* Copy button under an assistant answer: quiet until you look at it. */
+.copy-answer {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #b9c2cf;
+  font-size: 13px;
+}
+
+.copy-answer:hover {
+  color: #e8eaf2;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.copy-answer:focus-visible {
+  outline: 2px solid #7cb4ff;
+  outline-offset: 2px;
+}
