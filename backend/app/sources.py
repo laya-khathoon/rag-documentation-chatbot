@@ -1,0 +1,25 @@
+"""Collapse repeated source pages before they reach the chat window.
+
+Retrieval returns several chunks from the same document, so the same page can
+appear five times. The answer still uses every chunk as context; only the list
+shown to the reader is trimmed, so a citation list means what it says.
+"""
+
+
+def unique_sources(sources):
+    """Return one entry per (source, page), keeping the first and its order.
+
+    Each entry is a dict with at least "source"; "page" is optional. Entries
+    that are not dicts are dropped rather than crashing the reply.
+    """
+    seen = set()
+    unique = []
+    for entry in sources or []:
+        if not isinstance(entry, dict):
+            continue
+        key = (entry.get("source", "Unknown"), entry.get("page"))
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(entry)
+    return unique

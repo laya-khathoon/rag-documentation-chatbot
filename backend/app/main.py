@@ -10,6 +10,8 @@ from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from app.sources import unique_sources
+
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 from langchain_google_genai import (
@@ -737,14 +739,14 @@ def chat(
                 "sources": [],
             }
 
-        sources = [
+        sources = unique_sources([
             {
                 "source": document.metadata.get("source", "Unknown"),
                 "page": document.metadata.get("page"),
                 "text": document.page_content,
             }
             for document, score in results
-        ]
+        ])
 
         return {
             "question": question,
