@@ -103,7 +103,11 @@ Open the local URL displayed in the terminal.
 3. A question is embedded the same way, and the database returns the
    most similar chunks.
 4. The Gemini language model writes the answer using only those chunks,
-   and the app lists the source pages.
+   and the app lists the source pages. Because several chunks usually come
+   from the same page, the list is trimmed to one entry per page (first
+   match wins) so a citation list of five means five different pages.
+5. Each answer has a copy button, so the text can be pasted into notes or an
+   application without selecting it by hand.
 
 ## Deployment
 
