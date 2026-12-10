@@ -94,6 +94,11 @@ npm run dev
 
 Open the local URL displayed in the terminal.
 
+The frontend reads the backend address from `VITE_API_URL` and falls back to
+`http://127.0.0.1:8000` when it is unset, so a local run needs no extra setup.
+For a deployed frontend, set it in the host's environment settings (on Vercel:
+Project Settings > Environment Variables) to the backend's public address.
+
 ## How It Works
 
 1. An uploaded PDF is split into small text chunks.
