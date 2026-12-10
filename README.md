@@ -130,6 +130,18 @@ set `VITE_API_URL` in the project settings. `render.yaml` asks for the Python
 5. Each answer has a copy button, so the text can be pasted into notes or an
    application without selecting it by hand.
 
+## Tests
+
+The backend has an offline test suite for the source list that appears under an
+answer (one entry per page, first-seen order kept):
+
+```bash
+cd backend
+python -m pytest tests -q
+```
+
+Nine tests, no API key, no network.
+
 ## Deployment
 
 PageSage is live at https://rag-documentation-chatbot.vercel.app
