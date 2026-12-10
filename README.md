@@ -99,6 +99,22 @@ The frontend reads the backend address from `VITE_API_URL` and falls back to
 For a deployed frontend, set it in the host's environment settings (on Vercel:
 Project Settings > Environment Variables) to the backend's public address.
 
+## Configuration
+
+Everything is set through environment variables. The backend reads three of
+them; the frontend reads one.
+
+| Variable | Where | Default | What it does |
+| --- | --- | --- | --- |
+| `GOOGLE_API_KEY` | backend | none, required | Gemini key used for embeddings and answers. Get one free at https://aistudio.google.com. |
+| `ALLOWED_ORIGINS` | backend | empty | Comma-separated list of frontend origins allowed by CORS, for example `https://rag-documentation-chatbot.vercel.app`. A deployed frontend needs its own URL here or the browser blocks every request. |
+| `RELEVANCE_LIMIT` | backend | `0.6` | Lowest similarity score a chunk needs before it is treated as relevant to the question. |
+| `VITE_API_URL` | frontend | `http://127.0.0.1:8000` | Backend address the browser calls. |
+
+Never commit a key. On Render, set `GOOGLE_API_KEY` in the dashboard; on Vercel,
+set `VITE_API_URL` in the project settings. `render.yaml` asks for the Python
+3.11.9 runtime and keeps the key out of the repository.
+
 ## How It Works
 
 1. An uploaded PDF is split into small text chunks.
