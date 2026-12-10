@@ -179,6 +179,11 @@ PageSage is live at https://rag-documentation-chatbot.vercel.app
 - Support multiple PDF documents per session with delete/clear.
 - Show upload history per session.
 
+## More documentation
+
+- `docs/ARCHITECTURE.md` - how the backend, the vector store and the frontend fit together.
+- `START-HERE.txt` - the shortest path from a clean clone to a running app, including the free deploy steps.
+
 ## Author
 
 Laya Khathoon V
