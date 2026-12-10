@@ -157,6 +157,22 @@ PageSage is live at https://rag-documentation-chatbot.vercel.app
   demos. On the Gemini free tier, Google may use content to improve its
   products - do not upload private documents.
 
+## Troubleshooting
+
+- **"The free daily limit for answers is reached."** The Gemini free tier ran out
+  for the day. It resets at midnight Pacific time; the app does not retry a
+  per-day quota error because retrying cannot succeed.
+- **A question fails once and works on the next try.** Free-tier models return
+  short-lived 503 and per-minute 429 errors. The app retries three times, waiting
+  5 and then 10 seconds, before it gives up.
+- **An upload is slow.** The free embedding quota is 100 requests per minute. The
+  embedding call keeps a rolling count of the last minute and waits instead of
+  failing, so a large PDF can pause for a few seconds.
+- **The browser console shows a CORS error.** The frontend's origin is missing
+  from `ALLOWED_ORIGINS` on the backend.
+- **The first question after a quiet spell takes a while.** The backend runs on a
+  free Render plan, which stops the service when there is no traffic.
+
 ## Future Improvements
 
 - Restore reranking of retrieved chunks.
