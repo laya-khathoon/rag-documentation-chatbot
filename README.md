@@ -27,7 +27,7 @@ PageSage is an AI-powered chatbot that answers user questions based on informati
 - **Language:** Python, JavaScript
 - **Backend:** FastAPI
 - **Frontend:** React, Vite
-- **Libraries:** LangChain, ChromaDB, Sentence Transformers, PyMuPDF
+- **Libraries:** LangChain, ChromaDB, PyMuPDF, and Google's Gemini embedding model through `langchain-google-genai` (no local embedding model to download)
 
 ## Project Structure
 
