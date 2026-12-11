@@ -46,3 +46,12 @@ class UniqueSourcesTests(unittest.TestCase):
     def test_empty_input_gives_an_empty_list(self):
         self.assertEqual(unique_sources([]), [])
         self.assertEqual(unique_sources(None), [])
+
+    def test_a_page_that_cannot_be_hashed_is_still_collapsed(self):
+        trimmed = unique_sources([source("a.pdf", [1, 2]), source("a.pdf", [1, 2])])
+        self.assertEqual(len(trimmed), 1)
+
+    def test_a_source_that_cannot_be_hashed_does_not_crash(self):
+        trimmed = unique_sources([{"source": ["a.pdf"], "page": 1},
+                                  {"source": ["a.pdf"], "page": 1}])
+        self.assertEqual(len(trimmed), 1)
