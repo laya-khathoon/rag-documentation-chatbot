@@ -237,40 +237,68 @@ function App() {
     setQuestion(text)
   }
 
+  const composer = (
+      <form className="input-area" onSubmit={sendMessage}>
+        <div className="composer">
+          <textarea
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="Ask a question about your documentation..."
+            rows={2}
+            disabled={loading || uploading}
+            onKeyDown={(event) => {
+              if (
+                event.key === 'Enter' &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault()
+                event.currentTarget.form.requestSubmit()
+              }
+            }}
+          />
+
+          <button
+            type="submit"
+            className="send-button"
+            disabled={loading || uploading || !question.trim()}
+          >
+            {loading ? 'Thinking...' : <>Send<SendIcon /></>}
+          </button>
+        </div>
+
+        <p className="input-note">
+          Answers by Google Gemini (free tier) · Documents are processed
+          by Google's API and may be used to improve its products ·
+          Please don't upload private files
+        </p>
+      </form>
+  )
+
   return (
     <div className="app">
       <header className="header">
-        <div className="brand-text">
-          <h1>PageSage</h1>
-          <p>Ask your PDFs. Find answers with sources.</p>
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">PS</span>
+          <div className="brand-text">
+            <h1>PageSage</h1>
+            <p>Ask your PDFs. Find answers with sources.</p>
+          </div>
         </div>
-
+        <span className="header-chip">
+          <span className="dot" aria-hidden="true" />
+          Answers cite their pages
+        </span>
       </header>
 
-      <main className="chat-container">
-        {serverWaking && (
-          <p
-            role="status"
-            style={{
-              margin: 0,
-              padding: '10px 14px',
-              borderRadius: '10px',
-              background: '#20294a',
-              color: '#a5b4fc',
-              fontSize: '14px',
-              textAlign: 'center',
-            }}
-          >
-            Waking up the server - this can take about a minute on the
-            first request. Hang tight!
-          </p>
-        )}
-
-        <section className="document-panel">
-          <div className="document-panel-heading">
-            <div>
-              <h2>Your documents</h2>
-              <p>Upload a PDF to add it to the searchable knowledge base.</p>
+      <div className="shell">
+        <aside className="rail">
+          <section className="document-panel">
+            <div className="document-panel-heading">
+              <div>
+                <h2>Your documents</h2>
+                <p>Upload a PDF to add it to the searchable knowledge base.</p>
+              </div>
             </div>
 
             <button
@@ -290,178 +318,164 @@ function App() {
               onChange={uploadDocument}
               hidden
             />
-          </div>
 
-          {uploadStatus && (
-            <p className="upload-status" role="status">
-              {uploadStatus}
-            </p>
-          )}
+            {uploadStatus && (
+              <p className="upload-status" role="status">
+                {uploadStatus}
+              </p>
+            )}
 
-          {uploadError && (
-            <p className="upload-error" role="alert">
-              {uploadError}
-            </p>
-          )}
+            {uploadError && (
+              <p className="upload-error" role="alert">
+                {uploadError}
+              </p>
+            )}
 
-          {uploadedFiles.length > 0 && (
-            <div className="uploaded-files">
-              {uploadedFiles.map((file) => (
-                <div className="uploaded-file" key={file.filename}>
-                  <span className="pdf-icon"><FileIcon /></span>
-                  <div className="uploaded-file-details">
-                    <strong>{file.filename}</strong>
-                    <span>{file.chunks} chunks indexed</span>
-                  </div>
-                  <span className="file-check" aria-label="Uploaded">
-                    Ready
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {messages.length === 0 ? (
-          <section className="welcome">
-            <h2>Your documentation, explained.</h2>
-            <p>
-              Upload a PDF, then ask questions about its content.
-              Answers include source pages when available.
-            </p>
-
-            <button
-              type="button"
-              className="suggestion"
-              onClick={() =>
-                sendSuggestion('What is the main topic of the document?')
-              }
-            >
-              What is the main topic of the document?
-              <span><ArrowIcon /></span>
-            </button>
-
-            <button
-              type="button"
-              className="suggestion"
-              onClick={() =>
-                sendSuggestion('Summarize the proposed approach.')
-              }
-            >
-              Summarize the proposed approach
-              <span><ArrowIcon /></span>
-            </button>
-          </section>
-        ) : (
-          <section className="messages" aria-live="polite">
-            {messages.map((message, index) => (
-              <article
-                className={`message ${message.role}`}
-                key={`${message.role}-${index}`}
-              >
-                <div className="message-label">
-                  {message.role === 'user' ? 'You' : 'Assistant'}
-                </div>
-
-                <div className="message-content">{renderMessageContent(message.content)}</div>
-
-                {message.role === 'assistant' && message.content && (
-                  <CopyAnswer text={message.content} />
-                )}
-
-                {message.role === 'assistant' &&
-                  message.sources?.length > 0 && (
-                    <div className="sources">
-                      <h3 className="sources-title">
-                        Sources ({message.sources.length})
-                      </h3>
-
-                      <div className="sources-list">
-                        {message.sources.map((source, sourceIndex) => {
-                          const sourceName =
-                            typeof source === 'object' && source !== null
-                              ? source.source
-                              : 'Retrieved document'
-
-                          const sourcePage =
-                            typeof source === 'object' && source !== null
-                              ? source.page
-                              : null
-
-                          const sourceText =
-                            typeof source === 'string'
-                              ? source
-                              : source?.text || ''
-
-                          return (
-                            <div
-                              className="source-item"
-                              key={`${sourceName}-${sourcePage ?? sourceIndex}-${sourceIndex}`}
-                            >
-                              <div className="source-heading">
-                                <strong>{sourceName || 'Retrieved document'}</strong>
-                                {sourcePage != null && (
-                                  <span className="source-page">
-                                    Page {sourcePage}
-                                  </span>
-                                )}
-                              </div>
-
-                              {sourceText && (
-                                <p className="source-text">{sourceText}</p>
-                              )}
-                            </div>
-                          )
-                        })}
-                      </div>
+            {uploadedFiles.length > 0 && (
+              <div className="uploaded-files">
+                {uploadedFiles.map((file) => (
+                  <div className="uploaded-file" key={file.filename}>
+                    <span className="pdf-icon"><FileIcon /></span>
+                    <div className="uploaded-file-details">
+                      <strong>{file.filename}</strong>
+                      <span>{file.chunks} chunks indexed</span>
                     </div>
-                  )}
-              </article>
-            ))}
-
-            {loading && (
-              <div className="loading">
-                <span className="loading-dot" />
-                Searching documents and generating an answer...
+                    <span className="file-check" aria-label="Uploaded">
+                      Ready
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
           </section>
-        )}
-      </main>
+        </aside>
 
-      <form className="input-area" onSubmit={sendMessage}>
-        <textarea
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Ask a question about your documentation..."
-          rows={2}
-          disabled={loading || uploading}
-          onKeyDown={(event) => {
-            if (
-              event.key === 'Enter' &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing
-            ) {
-              event.preventDefault()
-              event.currentTarget.form.requestSubmit()
-            }
-          }}
-        />
+        <div className="chat-column">
+          <main className="chat-container">
+            {serverWaking && (
+              <p role="status" className="wake-note">
+                Waking up the server - this can take about a minute on the
+                first request. Hang tight!
+              </p>
+            )}
 
-        <button
-          type="submit"
-          className="send-button"
-          disabled={loading || uploading || !question.trim()}
-        >
-          {loading ? 'Thinking...' : <>Send<SendIcon /></>}
-        </button>
+            {messages.length === 0 ? (
+              <div className="empty-state">
+              <section className="welcome">
+                <h2>Your documentation, explained.</h2>
+                <p>
+                  Upload a PDF, then ask questions about its content.
+                  Answers include source pages when available.
+                </p>
 
-        <p className="input-note">
-          Answers by Google Gemini (free tier) · Documents are processed
-          by Google's API and may be used to improve its products ·
-          Please don't upload private files
-        </p>
-      </form>
+                <div className="suggestions">
+                  <button
+                    type="button"
+                    className="suggestion"
+                    onClick={() =>
+                      sendSuggestion('What is the main topic of the document?')
+                    }
+                  >
+                    <span className="suggestion-text">What is the main topic of the document?</span>
+                    <span className="suggestion-arrow"><ArrowIcon /></span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="suggestion"
+                    onClick={() =>
+                      sendSuggestion('Summarize the proposed approach.')
+                    }
+                  >
+                    <span className="suggestion-text">Summarize the proposed approach</span>
+                    <span className="suggestion-arrow"><ArrowIcon /></span>
+                  </button>
+                </div>
+              </section>
+              <div className="composer-dock">{composer}</div>
+              </div>
+            ) : (
+              <section className="messages" aria-live="polite">
+                {messages.map((message, index) => (
+                  <article
+                    className={`message ${message.role}`}
+                    key={`${message.role}-${index}`}
+                  >
+                    <div className="message-label">
+                      {message.role === 'user' ? 'You' : 'Assistant'}
+                    </div>
+
+                    <div className="message-content">{renderMessageContent(message.content)}</div>
+
+                    {message.role === 'assistant' && message.content && (
+                      <CopyAnswer text={message.content} />
+                    )}
+
+                    {message.role === 'assistant' &&
+                      message.sources?.length > 0 && (
+                        <div className="sources">
+                          <h3 className="sources-title">
+                            Sources ({message.sources.length})
+                          </h3>
+
+                          <div className="sources-list">
+                            {message.sources.map((source, sourceIndex) => {
+                              const sourceName =
+                                typeof source === 'object' && source !== null
+                                  ? source.source
+                                  : 'Retrieved document'
+
+                              const sourcePage =
+                                typeof source === 'object' && source !== null
+                                  ? source.page
+                                  : null
+
+                              const sourceText =
+                                typeof source === 'string'
+                                  ? source
+                                  : source?.text || ''
+
+                              return (
+                                <div
+                                  className="source-item"
+                                  key={`${sourceName}-${sourcePage ?? sourceIndex}-${sourceIndex}`}
+                                >
+                                  <div className="source-heading">
+                                    <strong>{sourceName || 'Retrieved document'}</strong>
+                                    {sourcePage != null && (
+                                      <span className="source-page">
+                                        Page {sourcePage}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {sourceText && (
+                                    <p className="source-text">{sourceText}</p>
+                                  )}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )}
+                  </article>
+                ))}
+
+                {loading && (
+                  <div className="loading">
+                    <span className="loading-dot" />
+                    Searching documents and generating an answer...
+                  </div>
+                )}
+              </section>
+            )}
+            {messages.length > 0 && (
+              <div className="composer-dock">{composer}</div>
+            )}
+          </main>
+
+        </div>
+      </div>
     </div>
   )
 }
