@@ -5,8 +5,10 @@ appear five times. The answer still uses every chunk as context; only the list
 shown to the reader is trimmed, so a citation list means what it says.
 """
 
+from __future__ import annotations
 
-def unique_sources(sources):
+
+def unique_sources(sources: list[dict] | None) -> list[dict]:
     """Return one entry per (source, page), keeping the first and its order.
 
     Each entry is a dict with at least "source"; "page" is optional. Entries
@@ -25,7 +27,7 @@ def unique_sources(sources):
     return unique
 
 
-def _hashable(value):
+def _hashable(value: object) -> object:
     """Return a hashable stand-in for a value, so an odd entry cannot crash."""
     try:
         hash(value)
