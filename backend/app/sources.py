@@ -17,9 +17,18 @@ def unique_sources(sources):
     for entry in sources or []:
         if not isinstance(entry, dict):
             continue
-        key = (entry.get("source", "Unknown"), entry.get("page"))
+        key = (_hashable(entry.get("source", "Unknown")), _hashable(entry.get("page")))
         if key in seen:
             continue
         seen.add(key)
         unique.append(entry)
     return unique
+
+
+def _hashable(value):
+    """Return a hashable stand-in for a value, so an odd entry cannot crash."""
+    try:
+        hash(value)
+    except TypeError:
+        return repr(value)
+    return value
