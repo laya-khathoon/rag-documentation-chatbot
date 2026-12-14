@@ -36,3 +36,24 @@ def _hashable(value: object) -> object:
     except TypeError:
         return repr(value)
     return value
+
+
+def source_labels(sources: list[dict] | None) -> list[str]:
+    """Return one short label per source, ready to show under an answer.
+
+    A label is the file name and, when the chunk carries one, its page:
+    "handbook.pdf, page 3". A missing page gives just the file name. Entries
+    that are not dicts are skipped, and a missing or blank name becomes
+    "Unknown", so the list lines up with `unique_sources`.
+    """
+    labels = []
+    for entry in sources or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("source") or "Unknown").strip() or "Unknown"
+        page = entry.get("page")
+        if page is None or page == "":
+            labels.append(name)
+        else:
+            labels.append(f"{name}, page {page}")
+    return labels
