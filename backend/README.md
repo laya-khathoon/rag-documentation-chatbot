@@ -8,6 +8,7 @@ FastAPI service behind PageSage. It reads uploaded PDFs, splits them into chunks
 2. Uploaded PDFs are split into chunks (1000 characters, 200 overlap) and embedded with Google's `gemini-embedding-001` model.
 3. Each session has its own Chroma collection, so one visitor's documents are never visible to another. A shared `public_sample` collection holds the bundled sample PDF.
 4. A question is matched against the chunks, and the answer is built only from the matching passages, with page sources. If nothing relevant is found, the API says it could not find enough information in the document.
+5. The source list is trimmed to one entry per page (`unique_sources` in `app/sources.py`), and `source_labels` turns those entries into the short lines shown under an answer, such as `handbook.pdf, page 3`.
 
 ## Endpoints
 
