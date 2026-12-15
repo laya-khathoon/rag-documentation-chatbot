@@ -6,11 +6,12 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import fitz
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.sources import unique_sources
+from app.limits import SlidingWindow
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
@@ -160,6 +161,46 @@ SESSION_LIFETIME = timedelta(days=7)
 MAX_PDF_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_CHUNKS_PER_PDF = 3000
 MAX_DOCS_PER_SESSION = 10
+
+
+# --------------------------------------------------
+# REQUEST LIMITS
+# --------------------------------------------------
+# Every answer costs a Gemini call, and the free tier is shared by everyone
+# using the demo. A single visitor (or a script) could sit there asking
+# questions until the quota ran out for the day. These counters are kept in
+# memory, which is enough for the one Render instance that serves the site.
+# Normal use never comes near them: a real visitor asks a handful of
+# questions and uploads one or two PDFs.
+
+CHAT_LIMIT = SlidingWindow(limit=20, window_seconds=10 * 60)
+SEARCH_LIMIT = SlidingWindow(limit=40, window_seconds=10 * 60)
+UPLOAD_LIMIT = SlidingWindow(limit=10, window_seconds=60 * 60)
+SESSION_LIMIT = SlidingWindow(limit=20, window_seconds=60 * 60)
+
+
+def caller_key(request: Request) -> str:
+    """The visitor's address, as far as the proxy in front tells us."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    first = forwarded.split(",")[0].strip()
+    if first:
+        return first
+    return request.client.host if request.client else "unknown"
+
+
+def enforce_limit(limiter: SlidingWindow, request: Request, what: str) -> None:
+    """Refuse the call with a 429 once the caller is over its limit."""
+    key = caller_key(request)
+    if limiter.allow(key):
+        return
+    raise HTTPException(
+        status_code=429,
+        detail=(
+            f"Too many {what} from this connection. "
+            "Please wait a few minutes and try again."
+        ),
+        headers={"Retry-After": str(limiter.retry_after(key))},
+    )
 
 
 def load_sessions() -> dict:
@@ -498,7 +539,8 @@ def health():
 
 
 @app.post("/session/new")
-def new_session():
+def new_session(request: Request):
+    enforce_limit(SESSION_LIMIT, request, "new sessions")
     sessions = prune_sessions(load_sessions())
     token = "rag_" + secrets.token_urlsafe(32)
     sessions[token] = datetime.now(timezone.utc).isoformat()
@@ -547,9 +589,11 @@ def read_document():
 
 @app.post("/upload-document")
 async def upload_document(
+    request: Request,
     file: UploadFile = File(...),
     x_session_id: str | None = Header(default=None),
 ):
+    enforce_limit(UPLOAD_LIMIT, request, "uploads")
     session_id = require_session(x_session_id)
 
     if not file.filename or not file.filename.lower().endswith(".pdf"):
@@ -637,9 +681,11 @@ async def upload_document(
 
 @app.get("/search")
 def search_documents(
+    request: Request,
     query: str,
     x_session_id: str | None = Header(default=None),
 ):
+    enforce_limit(SEARCH_LIMIT, request, "searches")
     session_id = require_session(x_session_id)
 
     if len(query) > 8000:
@@ -684,12 +730,14 @@ def search_documents(
 
 @app.post("/chat")
 def chat(
-    request: ChatRequest,
+    payload: ChatRequest,
+    request: Request,
     x_session_id: str | None = Header(default=None),
 ):
+    enforce_limit(CHAT_LIMIT, request, "questions")
     session_id = require_session(x_session_id)
 
-    question = request.question.strip()
+    question = payload.question.strip()
 
     if not question:
         raise HTTPException(

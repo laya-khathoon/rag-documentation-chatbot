@@ -26,6 +26,7 @@ FastAPI service behind PageSage. It reads uploaded PDFs, splits them into chunks
 - PDF files only, up to 10 MB each
 - Up to 3000 chunks per PDF
 - Up to 10 documents per session
+- Per address: 20 questions and 40 searches per 10 minutes, 10 uploads and 20 new sessions per hour. Over the limit the API answers `429` with a `Retry-After` header. The counters live in memory (`app/limits.py`), so they reset when the service restarts.
 
 ## Run locally
 
