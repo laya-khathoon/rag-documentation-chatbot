@@ -140,7 +140,7 @@ cd backend
 python -m pytest tests -q
 ```
 
-Fifteen tests, no API key, no network.
+38 tests, no API key, no network.
 
 ## Deployment
 
