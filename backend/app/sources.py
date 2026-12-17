@@ -57,3 +57,25 @@ def source_labels(sources: list[dict] | None) -> list[str]:
         else:
             labels.append(f"{name}, page {page}")
     return labels
+
+
+def source_counts(sources: list[dict] | None) -> list[dict]:
+    """Count how many passages each document contributed, most first.
+
+    The chat list answers "where did this come from"; this answers "which
+    document did most of the work", which is what a reader asks when an answer
+    leans on one file. Each entry is {"source": name, "passages": n}, sorted by
+    count and then by name so the same reply always prints the same order.
+    Entries that are not dicts are skipped, and a missing or blank name counts
+    as "Unknown", the same way `unique_sources` treats it.
+    """
+    counts: dict[str, int] = {}
+    for entry in sources or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("source") or "Unknown").strip() or "Unknown"
+        counts[name] = counts.get(name, 0) + 1
+    return [
+        {"source": name, "passages": count}
+        for name, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    ]
