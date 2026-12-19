@@ -133,14 +133,14 @@ set `VITE_API_URL` in the project settings. `render.yaml` asks for the Python
 ## Tests
 
 The backend has an offline test suite for the source list that appears under an
-answer (one entry per page, first-seen order kept):
+answer (one entry per page, first-seen order kept, long file names shortened):
 
 ```bash
 cd backend
 python -m pytest tests -q
 ```
 
-38 tests, no API key, no network.
+43 tests, no API key, no network.
 
 ## Deployment
 
