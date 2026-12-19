@@ -38,19 +38,42 @@ def _hashable(value: object) -> object:
     return value
 
 
+MAX_LABEL_NAME_CHARS = 40
+
+
+def _short_name(name: str) -> str:
+    """Keep the start and the extension of a long file name.
+
+    A fifty-character upload name turns a citation chip into a wall of text.
+    The start and the extension are what tell two files apart, so the middle is
+    what goes: "a_very_long_report_name_fi...pdf".
+    """
+    if len(name) <= MAX_LABEL_NAME_CHARS:
+        return name
+    stem, dot, extension = name.rpartition(".")
+    if not dot or not stem or len(extension) > 8:
+        return name[:MAX_LABEL_NAME_CHARS - 3].rstrip() + "..."
+    keep = MAX_LABEL_NAME_CHARS - 3 - len(extension) - 1
+    if keep < 1:
+        return name[:MAX_LABEL_NAME_CHARS - 3].rstrip() + "..."
+    return stem[:keep].rstrip() + "..." + extension
+
+
 def source_labels(sources: list[dict] | None) -> list[str]:
     """Return one short label per source, ready to show under an answer.
 
     A label is the file name and, when the chunk carries one, its page:
-    "handbook.pdf, page 3". A missing page gives just the file name. Entries
-    that are not dicts are skipped, and a missing or blank name becomes
-    "Unknown", so the list lines up with `unique_sources`.
+    "handbook.pdf, page 3". A missing page gives just the file name. A name
+    longer than 40 characters keeps its start and its extension, so a chip
+    stays readable. Entries that are not dicts are skipped, and a missing or
+    blank name becomes "Unknown", so the list lines up with `unique_sources`.
     """
     labels = []
     for entry in sources or []:
         if not isinstance(entry, dict):
             continue
         name = str(entry.get("source") or "Unknown").strip() or "Unknown"
+        name = _short_name(name)
         page = entry.get("page")
         if page is None or page == "":
             labels.append(name)
